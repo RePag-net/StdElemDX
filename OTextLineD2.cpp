@@ -140,10 +140,11 @@ void __vectorcall RePag::DirectX::COTextLine::OnRender(_In_ bool bCaret)
 		ifD2D1Context6->FillRectangle(&rcfSelect_1, ifSelectBackColor);
 
 		ifTextColor->SetColor(crfSelectText);
-		if(mbstowcs_s(&szBytes_Text, wc255Content, 255, vbCharacter, ulZeichen)){	VMFrei(vbCharacter); return; }
+		if(mbstowcs_s(&szBytes_Text, wc255Content, 255, vbCharacter, ulZeichen)){	VMFrei(vbCharacter); goto End; }
 		ifD2D1Context6->DrawText(wc255Content, (UINT32)szBytes_Text, ifText, rcfSelect_1, ifTextColor, D2D1_DRAW_TEXT_OPTIONS_CLIP);
 	}
 
+End:
 	ifD2D1Context6->SetTransform(tfPrevTransform);
 	ifD2D1Context6->EndDraw();
 }
