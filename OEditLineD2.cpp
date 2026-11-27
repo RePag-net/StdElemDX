@@ -140,16 +140,20 @@ VMEMORY __vectorcall RePag::DirectX::COEditLine::COFreiV(void)
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COEditLine::WM_InitPaint(void)
 {
-	ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
-	ifD2D1Context6->CreateSolidColorBrush(crfSelectBack, &ifSelectBackColor);
-	ifD2D1Context6->CreateSolidColorBrush(crfCaret, &ifCaretColor);
+	ThreadSafe_Begin();
+	if(!bInitPaint){ bInitPaint = true;
+		ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
+		ifD2D1Context6->CreateSolidColorBrush(crfSelectBack, &ifSelectBackColor);
+		ifD2D1Context6->CreateSolidColorBrush(crfCaret, &ifCaretColor);
 
-	ifText->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
+		ifText->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
 
-	if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
+		if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
 
-	OnRender(false);
-	ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+		OnRender(false);
+		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+	}
+	ThreadSafe_End();
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COEditLine::OnPaint(void)
@@ -185,6 +189,7 @@ void __vectorcall RePag::DirectX::COEditLine::WM_Size(_In_ LPARAM lParam)
 	if(lHeight != HIWORD(lParam) || lWidth != LOWORD(lParam)){
 		lHeight = HIWORD(lParam); lWidth = LOWORD(lParam);
 		CreateWindowSizeDependentResources();
+		if(!bInitPaint) SendMessage(hWndElement, WM_INITPAINT, NULL, NULL);
 		OnRender(false);
 		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
 	}
@@ -204,7 +209,7 @@ void __vectorcall RePag::DirectX::COEditLine::WM_SetFocus(void)
 
 	rcfSelect.top = ptfCaret.y = ptfText.y;
   rclDirty.top = FloatToLong(ptfText.y);
-	rcfSelect.bottom = (float)lHeight - ptfCaret.y;
+	rcfSelect.bottom = ptfCaret.y + szfCharacter.height;
 	rclDirty.bottom = FloatToLong(rcfSelect.bottom);
 
 	if(vasCharacterMask->Length()){
@@ -220,6 +225,8 @@ void __vectorcall RePag::DirectX::COEditLine::WM_SetFocus(void)
 	if(!cSelect){
 		if(!htCaret) CreateTimerQueueTimer(&htCaret, TimerQueue(), (WAITORTIMERCALLBACK)Timer_Caret_EditLine, this, 0, 500, 0);
 	}
+
+	EnableWindow(hWndElement, true);
 	ThreadSafe_End();
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
@@ -1189,7 +1196,7 @@ void __vectorcall RePag::DirectX::COEditLine::Text(_In_ char* pcText)
 	}
 	if(hWndElement){
 		rclDirty.left = 0; rclDirty.right = lWidth;
-		OnRender(true);
+		OnRender(false);
 		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
 	}
 	ThreadSafe_End();
@@ -1300,7 +1307,7 @@ void __vectorcall RePag::DirectX::COEditLine::SetCharacter_Max(_In_ unsigned lon
 	ThreadSafe_End();
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
-unsigned long __vectorcall RePag::DirectX::COEditLine::Character_Max(void)
+unsigned long __vectorcall RePag::DirectX::COEditLine::GetCharacter_Max(void)
 {
 	ThreadSafe_Begin();
 	ULONG ulMaxCharacter = ulCharacter_max;

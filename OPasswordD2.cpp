@@ -170,6 +170,7 @@ void __vectorcall RePag::DirectX::COPassword::WM_Size(_In_ LPARAM lParam)
 	if(lHeight != HIWORD(lParam) || lWidth != LOWORD(lParam)){
 		lHeight = HIWORD(lParam); lWidth = LOWORD(lParam);
 		CreateWindowSizeDependentResources();
+		if(!bInitPaint) SendMessage(hWndElement, WM_INITPAINT, NULL, NULL);
 		OnRender(false);
 		ifDXGISwapChain4->Present1(1, NULL, &dxgiPresent);
 	}

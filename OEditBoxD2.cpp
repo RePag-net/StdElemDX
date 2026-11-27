@@ -141,6 +141,8 @@ void __vectorcall RePag::DirectX::COEditBox::WM_Size(_In_ LPARAM lParam)
 	if(lHeight != HIWORD(lParam) || lWidth != LOWORD(lParam)){
 		lHeight = HIWORD(lParam); lWidth = LOWORD(lParam);
 		CreateWindowSizeDependentResources();
+		if(!bInitPaint) SendMessage(hWndElement, WM_INITPAINT, NULL, NULL);
+
 		STScrollInfo siScrollInfo{}; siScrollInfo.ucMask = SBI_PAGE;
 
 		siScrollInfo.fPage = (float)lHeight;
@@ -707,7 +709,7 @@ void __vectorcall RePag::DirectX::COEditBox::WM_Char(_In_ WPARAM wParam)
 												ThreadSafe_End();
 												break;
 		default					  : ThreadSafe_Begin();
-												if(CharacterCheck(wParam)){
+												if(CharacterCheck(wParam) && ulCharacterPos < ulCharacter_max){
 													if(cSelect){ Select_Delete(); ThreadSafe_End(); break; }
 													(ulCharacterPos == _CurrentLine->Length() ? *_CurrentLine += (char*)&wParam : _CurrentLine->Insert((char*)&wParam, ulCharacterPos));
 
@@ -857,5 +859,20 @@ void __vectorcall RePag::DirectX::COEditBox::Select_Delete(void)
 		OnRender(true);
 		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
 	}
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
+void __vectorcall RePag::DirectX::COEditBox::SetCharacter_Max(_In_ unsigned long ulCharacter)
+{
+	ThreadSafe_Begin();
+	ulCharacter_max = ulCharacter;
+	ThreadSafe_End();
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
+unsigned long __vectorcall RePag::DirectX::COEditBox::GetCharacter_Max(void)
+{
+	ThreadSafe_Begin();
+	ULONG ulMaxCharacter = ulCharacter_max;
+	ThreadSafe_End();
+	return ulMaxCharacter;
 }
 //---------------------------------------------------------------------------------------------------------------------------------------

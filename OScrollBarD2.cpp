@@ -161,7 +161,8 @@ void __vectorcall RePag::DirectX::COScrollBar::OnRender(void)
 //-------------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COScrollBar::WM_InitPaint(void)
 {
-	if(!ifButtonColor_Up){
+	ThreadSafe_Begin();
+	if(!bInitPaint){ bInitPaint = true;
 		ifD2D1Context6->CreateSolidColorBrush(crfButton, &ifButtonColor_Up);
 		ifD2D1Context6->CreateSolidColorBrush(crfArrow, &ifArrowColor_Up);
 		ifD2D1Context6->CreateSolidColorBrush(crfButton, &ifButtonColor_Down);
@@ -173,6 +174,7 @@ void __vectorcall RePag::DirectX::COScrollBar::WM_InitPaint(void)
 		OnRender();
 		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
 	}
+	ThreadSafe_End();
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COScrollBar::OnPaint(void)
@@ -198,6 +200,7 @@ void __vectorcall RePag::DirectX::COScrollBar::WM_Size(_In_ LPARAM lParam)
 	if(lHeight != HIWORD(lParam) || lWidth != LOWORD(lParam)){
 		lHeight = HIWORD(lParam); lWidth = LOWORD(lParam);
 		CreateWindowSizeDependentResources();
+		if(!bInitPaint) SendMessage(hWndElement, WM_INITPAINT, NULL, NULL);
 		Geometry();
 		OnRender();
 		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);

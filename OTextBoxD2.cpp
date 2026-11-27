@@ -137,7 +137,6 @@ void __vectorcall RePag::DirectX::COTextBox::COTextBoxV(_In_ VMEMORY vmMemory, _
 VMEMORY __vectorcall RePag::DirectX::COTextBox::COFreiV(void)
 {
 	SafeRelease(&ifTextColor); SafeRelease(&ifSelectBackColor);	SafeRelease(&ifCaretColor);
-	VMFrei(vmMemory, sbVertical); VMFrei(vmMemory, sbHorizontal);
 	vliText->DeleteList(true); VMFreiV(vliText);
 	return ((COSelect*)this)->COFreiV();
 }
@@ -261,33 +260,37 @@ Error:
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COTextBox::WM_InitPaint(void)
 {
-	ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
-	ifD2D1Context6->CreateSolidColorBrush(crfSelectBack, &ifSelectBackColor);
-	ifD2D1Context6->CreateSolidColorBrush(crfCaret, &ifCaretColor);
+	ThreadSafe_Begin();
+	if(!bInitPaint){ bInitPaint = true;
+		ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
+		ifD2D1Context6->CreateSolidColorBrush(crfSelectBack, &ifSelectBackColor);
+		ifD2D1Context6->CreateSolidColorBrush(crfCaret, &ifCaretColor);
 
-	sbVertical->CreateWindowGraphic(hWndElement, lHeight - ucScrollBarSize, ucScrollBarSize, lWidth - ucScrollBarSize, 0);
-	SendMessage(sbVertical->HWND_Element(), WM_INITPAINT, 0, 0);
-	sbHorizontal->CreateWindowGraphic(hWndElement, ucScrollBarSize, lWidth - ucScrollBarSize, 0, lHeight - ucScrollBarSize);
-	SendMessage(sbHorizontal->HWND_Element(), WM_INITPAINT, 0, 0);
+		sbVertical->CreateWindowGraphic(hWndElement, lHeight - ucScrollBarSize, ucScrollBarSize, lWidth - ucScrollBarSize, 0);
+		SendMessage(sbVertical->HWND_Element(), WM_INITPAINT, 0, 0);
+		sbHorizontal->CreateWindowGraphic(hWndElement, ucScrollBarSize, lWidth - ucScrollBarSize, 0, lHeight - ucScrollBarSize);
+		SendMessage(sbHorizontal->HWND_Element(), WM_INITPAINT, 0, 0);
 
-	STScrollInfo siScrollInfo{};
-	siScrollInfo.ucMask = SBI_ALL;
-	siScrollInfo.fMax = siScrollInfo.fPos = 0;
-	siScrollInfo.fPage = (float)lHeight - ucScrollBarSize;
-	siScrollInfo.szfCharacter = szfCharacter;
-	sbVertical->SetVisible(false);
-	sbVertical->SetScrollInfo(siScrollInfo);
+		STScrollInfo siScrollInfo{};
+		siScrollInfo.ucMask = SBI_ALL;
+		siScrollInfo.fMax = siScrollInfo.fPos = 0;
+		siScrollInfo.fPage = (float)lHeight - ucScrollBarSize;
+		siScrollInfo.szfCharacter = szfCharacter;
+		sbVertical->SetVisible(false);
+		sbVertical->SetScrollInfo(siScrollInfo);
 
-	siScrollInfo.fPage = (float)lWidth - ucScrollBarSize;
-	sbHorizontal->SetVisible(false);
-	sbHorizontal->SetScrollInfo(siScrollInfo);
+		siScrollInfo.fPage = (float)lWidth - ucScrollBarSize;
+		sbHorizontal->SetVisible(false);
+		sbHorizontal->SetScrollInfo(siScrollInfo);
 
-	if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
+		if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
 
-	if(vasContent->Length()) CreateText();
+		if(vasContent->Length()) CreateText();
 
-	OnRender(false);
-	ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+		OnRender(false);
+		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+	}
+	ThreadSafe_End();
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COTextBox::OnPaint(void)
@@ -317,6 +320,8 @@ void __vectorcall RePag::DirectX::COTextBox::WM_Size(_In_ LPARAM lParam)
 	if(lHeight != HIWORD(lParam) || lWidth != LOWORD(lParam)){
 		lHeight = HIWORD(lParam); lWidth = LOWORD(lParam);
 		CreateWindowSizeDependentResources();
+		if(!bInitPaint) SendMessage(hWndElement, WM_INITPAINT, NULL, NULL);
+
 		STScrollInfo siScrollInfo{}; siScrollInfo.ucMask = SBI_PAGE;
 
 		siScrollInfo.fPage = (float)lHeight;

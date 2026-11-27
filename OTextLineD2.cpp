@@ -151,13 +151,17 @@ End:
 //-------------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COTextLine::WM_InitPaint(void)
 {
-	ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
-	ifD2D1Context6->CreateSolidColorBrush(crfSelectBack, &ifSelectBackColor);
+	ThreadSafe_Begin();
+	if(!bInitPaint){ bInitPaint = true;
+		ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
+		ifD2D1Context6->CreateSolidColorBrush(crfSelectBack, &ifSelectBackColor);
 
-	if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
+		if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
 
-	OnRender(false);
-	ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+		OnRender(false);
+		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+	}
+	ThreadSafe_End();
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COTextLine::OnPaint(void)
@@ -180,6 +184,8 @@ void __vectorcall RePag::DirectX::COTextLine::WM_Size(_In_ LPARAM lParam)
 	if(lHeight != HIWORD(lParam) || lWidth != LOWORD(lParam)){
 		lHeight = HIWORD(lParam); lWidth = LOWORD(lParam);
 		CreateWindowSizeDependentResources();
+		if(!bInitPaint) SendMessage(hWndElement, WM_INITPAINT, NULL, NULL);
+
 		OnRender(false);
 		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
 	}

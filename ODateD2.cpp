@@ -1020,29 +1020,33 @@ void __vectorcall RePag::DirectX::CODate::COEditDate::DeSelect(void)
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::CODate::WM_InitPaint(void)
 {
-	if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
+	ThreadSafe_Begin();
+	if(!bInitPaint){ bInitPaint = true;
+		if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
 
-	ifD2D1Context6->CreateSolidColorBrush(crfArrow, &ifArrowColor_left);
-	ifD2D1Context6->CreateSolidColorBrush(crfArrow, &ifArrowColor_right);
+		ifD2D1Context6->CreateSolidColorBrush(crfArrow, &ifArrowColor_left);
+		ifD2D1Context6->CreateSolidColorBrush(crfArrow, &ifArrowColor_right);
 
-	ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
-	ifD2D1Context6->CreateSolidColorBrush(crfHead_Background, &ifHead_Background);
+		ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
+		ifD2D1Context6->CreateSolidColorBrush(crfHead_Background, &ifHead_Background);
 
-	edEditDate->CreateWindowGraphic(GetParent(hWndElement), lHeight_EditDate, lWidth, ptPosition.x, ptPosition.y);
+		edEditDate->CreateWindowGraphic(GetParent(hWndElement), lHeight_EditDate, lWidth, ptPosition.x, ptPosition.y);
 
-	ptPosition.y += lHeight_EditDate; lHeight -= lHeight_EditDate;
-	if(lWidth_Calendar){
-		lWidth = lWidth_Calendar;
-		SetWindowPos(hWndElement, NULL, ptPosition.x, ptPosition.y, lWidth, lHeight, SWP_NOZORDER | SWP_NOACTIVATE);
-		CreateWindowSizeDependentResources();
+		ptPosition.y += lHeight_EditDate; lHeight -= lHeight_EditDate;
+		if(lWidth_Calendar){
+			lWidth = lWidth_Calendar;
+			SetWindowPos(hWndElement, NULL, ptPosition.x, ptPosition.y, lWidth, lHeight, SWP_NOZORDER | SWP_NOACTIVATE);
+			CreateWindowSizeDependentResources();
+		}
+		else SetWindowPos(hWndElement, NULL, ptPosition.x, ptPosition.y, lWidth, lHeight, SWP_NOZORDER | SWP_NOACTIVATE);
+
+		OnRender();
+		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+
+		lbMonth->CreateWindowGraphic(hWndElement, ((lHeight - (long)fRowHeight) / (long)fRowHeight) * (long)fRowHeight, lWidth, 0, (long)fRowHeight);
+		lbMonth->SetVisible(false);
 	}
-	else SetWindowPos(hWndElement, NULL, ptPosition.x, ptPosition.y, lWidth, lHeight, SWP_NOZORDER | SWP_NOACTIVATE);
-
-	OnRender();
-	ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
-
-	lbMonth->CreateWindowGraphic(hWndElement, ((lHeight - (long)fRowHeight) / (long)fRowHeight) * (long)fRowHeight, lWidth, 0, (long)fRowHeight);
-	lbMonth->SetVisible(false);
+	ThreadSafe_End();
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::CODate::WM_Create(void)
@@ -1062,7 +1066,7 @@ void __vectorcall RePag::DirectX::CODate::WM_Size(_In_ LPARAM lParam)
 		lHeight = HIWORD(lParam); lWidth = LOWORD(lParam);
 
 		CreateWindowSizeDependentResources();
-
+		if(!bInitPaint) SendMessage(hWndElement, WM_INITPAINT, NULL, NULL);
 		OnRender();
 		ifDXGISwapChain4->Present1(1, NULL, &dxgiPresent);
 

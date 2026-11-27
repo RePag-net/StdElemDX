@@ -77,7 +77,7 @@ namespace RePag
 			void __vectorcall SetEnable(_In_ bool bEnable);
 			void __vectorcall Text(_In_ char* pcText);
 			void __vectorcall SetCharacter_Max(_In_ unsigned long ulCharacter);
-			unsigned long __vectorcall Character_Max(void);
+			unsigned long __vectorcall GetCharacter_Max(void);
 			void __vectorcall CharacterSpecification(_In_ unsigned char ucCharacterSpecificationA);
 			void __vectorcall CharacterMask(_In_ const char* pcCharacterMask);
 			COStringA* __vectorcall CharacterMask(_Out_ COStringA* pasCharacterMask);

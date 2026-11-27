@@ -46,6 +46,7 @@ namespace RePag
 			void __vectorcall WM_KeyDown(_In_ WPARAM wParam, _In_ LPARAM lParam);
 			void __vectorcall WM_Char(_In_ WPARAM wParam);
 			void __vectorcall Select_Delete(void);
+			unsigned long ulCharacter_max;
 
 		protected:
 
@@ -54,6 +55,8 @@ namespace RePag
 																	 _In_ STDeviceResources* pstDeviceResourcesA); // Note: three numbers uiIDElement, because COScrollBars by COTextBox!!!
 			void(__vectorcall* pfnWM_Char_ShiftReturn)(_In_ COEditBox*);
 			COStringA* __vectorcall Content(_Out_ COStringA* vasInhaltA);
+			void __vectorcall SetCharacter_Max(_In_ unsigned long ulCharacter);
+			unsigned long __vectorcall GetCharacter_Max(void);
 			void __vectorcall OnPaint(void);
 
 		};

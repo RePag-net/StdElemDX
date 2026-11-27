@@ -61,6 +61,7 @@ char pcRePag_ProgressBar[] = "RePag_ProgressBar";
 char pcRePag_Date[] = "RePag_Date";
 char pcRePag_EditDate[] = "RePag_EditDate";
 char pcRePag_Light[] = "RePag_Light";
+char pcRePag_TableHead[] = "RePag_TableHead";
 
 //---------------------------------------------------------------------------
 void __vectorcall RegisterClassName(void)
@@ -129,6 +130,11 @@ void __vectorcall RegisterClassName(void)
 
   wndClass.lpszClassName = pcRePag_SwitchGroup;
   wndClass.lpfnWndProc = WndProc_SwitchGroup;
+  RegisterClassEx(&wndClass);
+
+  wndClass.lpszClassName = pcRePag_TableHead;
+  wndClass.lpfnWndProc = WndProc_SwitchGroup;
+  //wndClass.hCursor = LoadCursor(NULL, IDC_SIZEWE);
   RegisterClassEx(&wndClass);
 
   wndClass.lpszClassName = pcRePag_Two_waySwitch;

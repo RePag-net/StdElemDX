@@ -159,28 +159,32 @@ void __vectorcall RePag::DirectX::COLight::OnPaint(void)
 //-------------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COLight::WM_InitPaint(void)
 {
-	ifD2D1Context6->CreateSolidColorBrush(crfLight_1_0, &ifLight_1_0);
-	ifD2D1Context6->CreateSolidColorBrush(crfLight_2_1, &ifLight_2_1);
-	ifD2D1Context6->CreateSolidColorBrush(crfStroke, &ifStroke);
+	ThreadSafe_Begin();
+	if(!bInitPaint){ bInitPaint = true;
+		ifD2D1Context6->CreateSolidColorBrush(crfLight_1_0, &ifLight_1_0);
+		ifD2D1Context6->CreateSolidColorBrush(crfLight_2_1, &ifLight_2_1);
+		ifD2D1Context6->CreateSolidColorBrush(crfStroke, &ifStroke);
 
-	if(fEllipseRadius_X == NULL && fEllipseRadius_Y == NULL){
-		fEllipseRadius_X = (float)lWidth / 2.0f - fStroke_Width;
-		fEllipseRadius_Y = (float)lHeight / 2.0f - fStroke_Width;
+		if(fEllipseRadius_X == NULL && fEllipseRadius_Y == NULL){
+			fEllipseRadius_X = (float)lWidth / 2.0f - fStroke_Width;
+			fEllipseRadius_Y = (float)lHeight / 2.0f - fStroke_Width;
+		}
+
+		if(ptfRadialGradientCenter.x == 0.0f && ptfRadialGradientCenter.y == 0.0f)
+			ptfRadialGradientCenter = {(float)lWidth / 2.0f, (float)lHeight / 2.0f};
+
+		if(fRadialGradientRadius_X == 0.0f && fRadialGradientRadius_Y == 0.0f){
+			fRadialGradientRadius_X = (float)lWidth / 2.0f;
+			fRadialGradientRadius_Y = (float)lHeight / 2.0f;
+		}
+
+		OnRender(bLight_On);
+		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+
+		hRenderThread = CreateThread(NULL, 0, thRender_Light, this, NULL, NULL);
+		CreateTimerQueueTimer(&htTimer_Light, TimerQueue(), (WAITORTIMERCALLBACK)Timer_Light, this, 0, 500, 0);
 	}
-
-	if(ptfRadialGradientCenter.x == 0.0f && ptfRadialGradientCenter.y == 0.0f)
-		ptfRadialGradientCenter = {(float)lWidth / 2.0f, (float)lHeight / 2.0f};
-
-	if(fRadialGradientRadius_X == 0.0f && fRadialGradientRadius_Y == 0.0f){
-		fRadialGradientRadius_X = (float)lWidth / 2.0f;
-		fRadialGradientRadius_Y = (float)lHeight / 2.0f;
-	}
-
-	OnRender(bLight_On);
-	ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
-
-	hRenderThread = CreateThread(NULL, 0, thRender_Light, this, NULL, NULL);
-	CreateTimerQueueTimer(&htTimer_Light, TimerQueue(), (WAITORTIMERCALLBACK)Timer_Light, this, 0, 500, 0);
+	ThreadSafe_End();
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COLight::WM_Size(_In_ LPARAM lParam)
@@ -189,6 +193,7 @@ void __vectorcall RePag::DirectX::COLight::WM_Size(_In_ LPARAM lParam)
 	if(lHeight != HIWORD(lParam) || lWidth != LOWORD(lParam)){
 		lHeight = HIWORD(lParam); lWidth = LOWORD(lParam);
 		CreateWindowSizeDependentResources();
+		if(!bInitPaint) SendMessage(hWndElement, WM_INITPAINT, NULL, NULL);
 		OnRender(true);
 		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
 	}

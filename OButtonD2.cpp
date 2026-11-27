@@ -202,25 +202,29 @@ void __vectorcall RePag::DirectX::COButton::OnPaint(void)
 //-------------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COButton::WM_InitPaint(void)
 {
-	ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
-	ifD2D1Context6->CreateSolidColorBrush(crfButton_1_0, &ifButtonColor);
+	ThreadSafe_Begin();
+	if(!bInitPaint){ bInitPaint = true;
+		ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
+		ifD2D1Context6->CreateSolidColorBrush(crfButton_1_0, &ifButtonColor);
 
-	if(bEnabled) EnableWindow(hWndElement, true);
-	else{
-		EnableWindow(hWndElement, false);
-		ifButtonColor->SetColor(crfButton_3);
-		ResetEvent(he2Render[BUTTON_BYPASS]);
-	} 
+		if(bEnabled) EnableWindow(hWndElement, true);
+		else{
+			EnableWindow(hWndElement, false);
+			ifButtonColor->SetColor(crfButton_3);
+			ResetEvent(he2Render[BUTTON_BYPASS]);
+		}
 
-	if(ptfStartPoint.x == 0.0f && ptfStartPoint.y == 0.0f && ptfEndPoint.x == 0.0f && ptfEndPoint.y == 0.0f){
-		ptfStartPoint = {(float)lWidth / 2.0f, 0.0f}; ptfEndPoint = {(float)lWidth / 2.0f, (float)lHeight};
-	};
+		if(ptfStartPoint.x == 0.0f && ptfStartPoint.y == 0.0f && ptfEndPoint.x == 0.0f && ptfEndPoint.y == 0.0f){
+			ptfStartPoint = {(float)lWidth / 2.0f, 0.0f}; ptfEndPoint = {(float)lWidth / 2.0f, (float)lHeight};
+		};
 
-	OnRender(false);
-	ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+		OnRender(false);
+		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
 
-	hRenderThread = CreateThread(NULL, 0, thRender_Button, this, NULL, NULL);
-	CreateTimerQueueTimer(&htTimer_Button, TimerQueue(), (WAITORTIMERCALLBACK)Timer_Button, this, 0, 500, 0);
+		hRenderThread = CreateThread(NULL, 0, thRender_Button, this, NULL, NULL);
+		CreateTimerQueueTimer(&htTimer_Button, TimerQueue(), (WAITORTIMERCALLBACK)Timer_Button, this, 0, 500, 0);
+	}
+	ThreadSafe_End();
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COButton::WM_Create(void)
@@ -234,6 +238,7 @@ void __vectorcall RePag::DirectX::COButton::WM_Size(_In_ LPARAM lParam)
 	if(lHeight != HIWORD(lParam) || lWidth != LOWORD(lParam)){
 		lHeight = HIWORD(lParam); lWidth = LOWORD(lParam);
 		CreateWindowSizeDependentResources();
+		if(!bInitPaint) SendMessage(hWndElement, WM_INITPAINT, NULL, NULL);
 		OnRender(false);
 		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
 	}
@@ -446,6 +451,7 @@ void __vectorcall RePag::DirectX::COButton::Enable(_In_ bool bEnable)
 	bEnabled = bEnable;
 	if(hWndElement){
 		EnableWindow(hWndElement, bEnable);
+		if(!bInitPaint) SendMessage(hWndElement, WM_INITPAINT, NULL, NULL);
 		if(!bEnabled){
 			ResetEvent(he2Render[BUTTON_BYPASS]);
 			ifButtonColor->SetColor(crfButton_3);

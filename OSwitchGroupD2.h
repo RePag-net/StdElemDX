@@ -85,7 +85,8 @@ namespace RePag
 				void __vectorcall COSwitchGroupV(_In_ VMEMORY vmMemory, _In_ const char* pcWindowName, _In_ unsigned int uiIDElementA,
 																				 _In_ unsigned char ucNumberOfSwitches, _In_ unsigned char ucWechselmodus, _In_ STDeviceResources* pstDeviceResourcesA);
 																					// Note: one uiIDElement for each switch plus one for group !!!
-				//void __vectorcall COTabellenKopfV(VMEMORY vmSpeicher, const char* pcFensterName, unsigned int uiIDElementA, unsigned char ucSchalteranzahl);
+				void __vectorcall COTableHeadV(_In_ VMEMORY vmMemory, _In_z_ const char* pcWindowName, _In_ unsigned int uiIDElementA, 
+																			 _In_ unsigned char ucNumberOfSwitches, _In_ STDeviceResources* pstDeviceResourcesA);
 				VMEMORY __vectorcall COFreiV(void);
 				void __vectorcall CreateSwitchInGroup(_In_ unsigned char ucSchalterA, _In_ long lHoheA, _In_ long lBreiteA, _In_ long lPos_x, _In_ long lPos_y);
 				void __vectorcall SetAllSwitch_On(_In_ bool bOn);

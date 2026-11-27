@@ -105,10 +105,15 @@ void __vectorcall RePag::DirectX::COProgressBar::OnRender(void)
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COProgressBar::WM_InitPaint(void)
 {
-	ifD2D1Context6->CreateSolidColorBrush(crfFillColor, &ifFillColor);
+	ThreadSafe_Begin();
+	if(!bInitPaint){
+		bInitPaint = true;
+		ifD2D1Context6->CreateSolidColorBrush(crfFillColor, &ifFillColor);
 
-	OnRender();
-	ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+		OnRender();
+		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+	}
+	ThreadSafe_End();
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COProgressBar::OnPaint(void)
@@ -126,6 +131,7 @@ void __vectorcall RePag::DirectX::COProgressBar::WM_Size(_In_ LPARAM lParam)
 	if(lHeight != HIWORD(lParam) || lWidth != LOWORD(lParam)){
 		lHeight = HIWORD(lParam); lWidth = LOWORD(lParam);
 		CreateWindowSizeDependentResources();
+		if(!bInitPaint) SendMessage(hWndElement, WM_INITPAINT, NULL, NULL);
 
 		if(ulPosition_max > ulPosition_min){ dStep = (double)lWidth / (double)(ulPosition_max - ulPosition_min); }
 		else dStep = 0;

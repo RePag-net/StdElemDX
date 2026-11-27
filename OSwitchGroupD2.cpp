@@ -96,7 +96,6 @@ LRESULT CALLBACK RePag::DirectX::WndProc_Two_waySwitch(HWND hWnd, unsigned int u
 		case WM_LBUTTONUP		: ((COSwitchGroup::COTwo_waySwitch*)GetWindowLongPtr(hWnd, GWLP_USERDATA))->WM_LButtonUp(wParam, lParam);
 													return NULL;
 		case WM_NCDESTROY		: pTwo_waySwitch = (COSwitchGroup::COTwo_waySwitch*)GetWindowLongPtr(hWnd, GWLP_USERDATA);
-													pTwo_waySwitch->pSwitchGroup->vpTwo_waySwitch[pTwo_waySwitch->IDElement() - pTwo_waySwitch->pSwitchGroup->IDElement() - 1] = nullptr;
 													VMFreiV(pTwo_waySwitch);
 													return NULL;
 	}
@@ -160,12 +159,69 @@ void __vectorcall RePag::DirectX::COSwitchGroup::COSwitchGroupV(_In_ VMEMORY vmM
 	}
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
+void __vectorcall RePag::DirectX::COSwitchGroup::COTableHeadV(_In_ VMEMORY vmMemory, _In_z_ const char* pcWindowName,	_In_ unsigned int uiIDElementA,
+																															_In_ unsigned char ucNumberOfSwitches, _In_ STDeviceResources* pstDeviceResourcesA)
+{
+	COGraphicV(vmMemory, pcRePag_TableHead, pcWindowName, uiIDElementA, pstDeviceResourcesA);
+
+	ExtendStyle(WS_EX_STATICEDGE | WS_EX_NOPARENTNOTIFY);
+	crfBackground = D2D1::ColorF(RGB(90, 90, 90), 0.0f);
+	crfText = D2D1::ColorF(RGB(240, 240, 240), 1.0f);
+	crfGradient_1_0 = D2D1::ColorF(RGB(35, 35, 35), 1.0f);
+	crfGradient_2_1 = D2D1::ColorF(RGB(110, 110, 110), 1.0f);
+	ifBackground = nullptr;
+
+	ifLinearGradientBrush = nullptr;
+	ptfStartPoint = D2D1::Point2F(0.0f, 0.0f);
+	ptfEndPoint = D2D1::Point2F(0.0f, 0.0f);
+
+	fEdgeRadius_X = 15.0f;
+	fEdgeRadius_Y = 15.0f;
+
+	ucModus = SGM_EINAUSINAKTIV;
+	//pfnWM_Paint = NULL;
+	pfnChangeColumnWidth = nullptr;
+	sMausPos_x = 0;
+	ucIndex = 0xFF;
+
+	STFont stFont;
+	stFont.fontFamilyName = L"Arial";
+	stFont.fontCollection = NULL;
+	stFont.fontWeight = DWRITE_FONT_WEIGHT_DEMI_BOLD;
+	stFont.fontSytle = DWRITE_FONT_STYLE_NORMAL;
+	stFont.fontStretch = DWRITE_FONT_STRETCH_EXPANDED;
+	stFont.fontSize = 13.0f;
+	stFont.localeName = L"en-en";
+
+#ifndef _64bit
+	vpTwo_waySwitch = (COTwo_waySwitch**)VMBlock(vmMemory, ucNumberOfSwitches * 4);
+#else
+	vpTwo_waySwitch = (COTwo_waySwitch**)VMBlock(vmMemory, ucNumberOfSwitches * 8);
+#endif
+	char pc11Zahl[11]; COStringA asName = pcWindowName; asName += "_Switch_";
+	ucCount = 0; uiIDElementA++; // Note: one uiIDElement for each switch plus one for group !!!
+	while(ucCount < ucNumberOfSwitches){
+		asName += ULONGtoCHAR(pc11Zahl, ucCount);
+		vpTwo_waySwitch[ucCount] = (COTwo_waySwitch*)VMBlock(vmMemory, sizeof(COTwo_waySwitch));
+		vpTwo_waySwitch[ucCount]->COTwo_waySwitchV(vmMemory, asName.c_Str(), uiIDElementA + ucCount, this, pstDeviceResourcesA);
+		vpTwo_waySwitch[ucCount]->bGroup = true;
+		vpTwo_waySwitch[ucCount]->SetTextColor(90, 90, 90, 1.0f);
+		vpTwo_waySwitch[ucCount]->SetButtonColor_1_0(180, 180, 180, 1.0f);
+		vpTwo_waySwitch[ucCount]->SetButtonColor_1_1(35, 35, 35, 1.0f);
+		vpTwo_waySwitch[ucCount]->SetButtonColor_2_0(240, 240, 240, 1.0f);
+		vpTwo_waySwitch[ucCount]->SetButtonColor_2_1(0, 250, 0, 1.0f);
+		vpTwo_waySwitch[ucCount]->SetButtonColor_3(120, 120, 120, 1.0f);
+		vpTwo_waySwitch[ucCount]->TextAlignment(TXA_CENTERVERTICAL | TXA_CENTERHORIZONTAL);
+		vpTwo_waySwitch[ucCount]->EdgeRadius(0.0f, 0.0f);
+		vpTwo_waySwitch[ucCount]->SetFont(stFont);
+		(ucCount < 10 ? asName.Delete(asName.Length() - 1, 1) : asName.Delete(asName.Length(), 2));
+		ucCount++;
+	}
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
 VMEMORY __vectorcall RePag::DirectX::COSwitchGroup::COFreiV(void)
 {
 	SafeRelease(&ifText); SafeRelease(&ifTextColor); SafeRelease(&ifBackground);
-
-	while(--ucCount){ if(vpTwo_waySwitch[ucCount]) DestroyWindow(vpTwo_waySwitch[ucCount]->HWND_Element()); }
-	if(vpTwo_waySwitch[ucCount]) DestroyWindow(vpTwo_waySwitch[ucCount]->HWND_Element());
 	VMFrei(vmMemory, vpTwo_waySwitch);
 	return ((COElement*)this)->COFreiV();
 }
@@ -207,17 +263,21 @@ void __vectorcall RePag::DirectX::COSwitchGroup::OnPaint(void)
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COSwitchGroup::WM_InitPaint(void)
 {
-	if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
+	ThreadSafe_Begin();
+	if(!bInitPaint){ bInitPaint = true;
+		if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
 
-	ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
-	ifD2D1Context6->CreateSolidColorBrush(crfBackground, &ifBackground);
+		ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
+		ifD2D1Context6->CreateSolidColorBrush(crfBackground, &ifBackground);
 
-	if(ptfStartPoint.x == 0.0f && ptfStartPoint.y == 0.0f && ptfEndPoint.x == 0.0f && ptfEndPoint.y == 0.0f){
-		ptfStartPoint = {(float)lWidth / 2.0f, 0.0f}; ptfEndPoint = {(float)lWidth / 2.0f, (float)lHeight};
-	};
+		if(ptfStartPoint.x == 0.0f && ptfStartPoint.y == 0.0f && ptfEndPoint.x == 0.0f && ptfEndPoint.y == 0.0f){
+			ptfStartPoint = {(float)lWidth / 2.0f, 0.0f}; ptfEndPoint = {(float)lWidth / 2.0f, (float)lHeight};
+		};
 
-	OnRender();
-	ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+		OnRender();
+		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+	}
+	ThreadSafe_End();
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COSwitchGroup::WM_Size(_In_ LPARAM lParam)
@@ -226,6 +286,7 @@ void __vectorcall RePag::DirectX::COSwitchGroup::WM_Size(_In_ LPARAM lParam)
 	if(lHeight != HIWORD(lParam) || lWidth != LOWORD(lParam)){
 		lHeight = HIWORD(lParam); lWidth = LOWORD(lParam);
 		CreateWindowSizeDependentResources();
+		if(!bInitPaint) SendMessage(hWndElement, WM_INITPAINT, NULL, NULL);
 		OnRender();
 		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
 	}

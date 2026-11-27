@@ -416,40 +416,44 @@ void __vectorcall RePag::DirectX::COLookupBox::COEntry::Text(_In_z_ char* pcText
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COLookupBox::WM_InitPaint(void)
 {
-	ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
-	ifD2D1Context6->CreateSolidColorBrush(crfSelectBack, &ifSelectBackColor);
+	ThreadSafe_Begin();
+	if(!bInitPaint){ bInitPaint = true;
+		ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
+		ifD2D1Context6->CreateSolidColorBrush(crfSelectBack, &ifSelectBackColor);
 
-	eEntry->CreateWindowGraphic(GetParent(hWndElement), ucHeight_Entry, lWidth, ptPosition.x, ptPosition.y);
-	SendMessage(eEntry->HWND_Element(), WM_INITPAINT, 0, 0);
-  ptPosition.y += ucHeight_Entry; lHeight -= ucHeight_Entry;
-	MoveWindow(hWndElement, ptPosition.x, ptPosition.y, lWidth, lHeight, false);
-	CreateWindowSizeDependentResources();
+		eEntry->CreateWindowGraphic(GetParent(hWndElement), ucHeight_Entry, lWidth, ptPosition.x, ptPosition.y);
+		SendMessage(eEntry->HWND_Element(), WM_INITPAINT, 0, 0);
+		ptPosition.y += ucHeight_Entry; lHeight -= ucHeight_Entry;
+		MoveWindow(hWndElement, ptPosition.x, ptPosition.y, lWidth, lHeight, false);
+		CreateWindowSizeDependentResources();
 
-	sbVertical->CreateWindowGraphic(hWndElement, lHeight - ucScrollBarSize, ucScrollBarSize, lWidth - ucScrollBarSize, 0);
-  SendMessage(sbVertical->HWND_Element(), WM_INITPAINT, 0, 0);
-	sbHorizontal->CreateWindowGraphic(hWndElement, ucScrollBarSize, lWidth - ucScrollBarSize, 0, lHeight - ucScrollBarSize);
-  SendMessage(sbHorizontal->HWND_Element(), WM_INITPAINT, 0, 0);
+		sbVertical->CreateWindowGraphic(hWndElement, lHeight - ucScrollBarSize, ucScrollBarSize, lWidth - ucScrollBarSize, 0);
+		SendMessage(sbVertical->HWND_Element(), WM_INITPAINT, 0, 0);
+		sbHorizontal->CreateWindowGraphic(hWndElement, ucScrollBarSize, lWidth - ucScrollBarSize, 0, lHeight - ucScrollBarSize);
+		SendMessage(sbHorizontal->HWND_Element(), WM_INITPAINT, 0, 0);
 
-	STScrollInfo siScrollInfo{};
-	siScrollInfo.ucMask = SBI_ALL;
-	siScrollInfo.fMax = siScrollInfo.fPos = 0;
-	siScrollInfo.fPage = (float)lHeight - ucScrollBarSize;
-	siScrollInfo.szfCharacter = szfCharacter;
-	sbVertical->SetVisible(false);
-	sbVertical->SetScrollInfo(siScrollInfo);
+		STScrollInfo siScrollInfo{};
+		siScrollInfo.ucMask = SBI_ALL;
+		siScrollInfo.fMax = siScrollInfo.fPos = 0;
+		siScrollInfo.fPage = (float)lHeight - ucScrollBarSize;
+		siScrollInfo.szfCharacter = szfCharacter;
+		sbVertical->SetVisible(false);
+		sbVertical->SetScrollInfo(siScrollInfo);
 
-	siScrollInfo.fPage = (float)lWidth - ucScrollBarSize;
-	sbHorizontal->SetVisible(false);
-	sbHorizontal->SetScrollInfo(siScrollInfo);
+		siScrollInfo.fPage = (float)lWidth - ucScrollBarSize;
+		sbHorizontal->SetVisible(false);
+		sbHorizontal->SetScrollInfo(siScrollInfo);
 
-	if(vasContent->Length()) CreateText();
+		if(vasContent->Length()) CreateText();
 
-	if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
+		if(crfBackground.a == 0.0f) crfBackground.a = 1.0f;
 
-	OnRender(false);
-	ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
+		OnRender(false);
+		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
 
-	if(vliText->Number()) eEntry->Text(SetAndSearchEnum(0, vasContent)->c_Str());
+		if(vliText->Number()) eEntry->Text(SetAndSearchEnum(0, vasContent)->c_Str());
+	}
+	ThreadSafe_End();
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COLookupBox::OnPaint(void)
@@ -480,8 +484,8 @@ void __vectorcall RePag::DirectX::COLookupBox::WM_Size(_In_ LPARAM lParam)
 	ThreadSafe_Begin();
 	if(lHeight != HIWORD(lParam) || lWidth != LOWORD(lParam)){
 		lHeight = HIWORD(lParam); lWidth = LOWORD(lParam);
-
 		CreateWindowSizeDependentResources();
+		if(!bInitPaint) SendMessage(hWndElement, WM_INITPAINT, NULL, NULL);
 
 		STScrollInfo siScrollInfo{}; siScrollInfo.ucMask = SBI_PAGE;
 		siScrollInfo.fPage = (float)lHeight;
