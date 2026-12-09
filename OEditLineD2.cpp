@@ -219,6 +219,7 @@ void __vectorcall RePag::DirectX::COEditLine::WM_SetFocus(void)
 		EnableMenuItem(hMenu, IDM_PASTE, MF_BYCOMMAND | MF_GRAYED);
 	}
 	else{	ptfCaret.x = ptfText.x + fTextWidth;
+		if(ucTextAlignment & TXA_RIGHT) ptfCaret.x -= ucCaretStrength;
 		if(!cSelect) ulCharacterPos = vasContent->Length();
 	}
 

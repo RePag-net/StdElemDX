@@ -881,9 +881,10 @@ void __vectorcall RePag::DirectX::CODate::COEditDate::WM_Char(_In_ WPARAM wParam
 												else{
 													if(CharacterMask_Insert(wParam)){
 														vasContent->Delete(ulCharacterPos, 1); vasContent->Insert((char*)&wParam, ulCharacterPos++);
+														TextToSYSTEMTIME();
+
 														GetTextPoint(vasContent->c_Str(), vasContent->Length(), szfTextPoint);
 														GetTextPoint(vasContent->c_Str(), ulCharacterPos, szfTextPoint_1);
-
 														if(ucTextAlignment & TXA_LEFT){
 															ptfCaret.x = szfTextPoint_1.width;
 															rclDirty.left = 0; rclDirty.right = FloatToLong(szfTextPoint.width);
@@ -1254,7 +1255,7 @@ bool __vectorcall RePag::DirectX::CODate::WM_LButtonUp(_In_ LPARAM lParam)
 	}
 
 	SetDayOfWeek(); edEditDate->DateTimeText();
-	//SetFocus(edEditDate->HWND_Element());
+	SetFocus(edEditDate->HWND_Element());
 	ShowWindow(hWndElement, SW_HIDE);
 
 	ThreadSafe_End();
@@ -1496,7 +1497,7 @@ void __vectorcall RePag::DirectX::CODate::SetAvailable(_In_ bool bAvailable)
 void __vectorcall RePag::DirectX::CODate::SetVisible(_In_ bool bVisible)
 {
 	ThreadSafe_Begin();
-	if(bVisible) ShowWindow(edEditDate->HWND_Element(), SW_SHOWNA);
+	if(bVisible){ ShowWindow(edEditDate->HWND_Element(), SW_SHOWNA); SetFocus(edEditDate->HWND_Element()); }
 	else{ if(edEditDate->HWND_Element() == GetFocus()) SetFocus(GetParent(hWndElement)); ShowWindow(edEditDate->HWND_Element(), SW_HIDE); ShowWindow(hWndElement, SW_HIDE); }
 	ThreadSafe_End();
 }
