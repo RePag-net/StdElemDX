@@ -841,27 +841,30 @@ void __vectorcall RePag::DirectX::CODate::COEditDate::WM_Char(_In_ WPARAM wParam
 													ptfCaret.x = szfTextPoint.width;
 												}
 
+                        rclDirty.right = FloatToLong(ptfCaret.x) + ucCaretStrength;
 												if(CharacterMask_Delete()){
+													GetTextPoint(vasContent->c_Str(), vasContent->Length(), szfTextPoint);
+													if(ucTextAlignment & TXA_LEFT)
+                            rclDirty.right = FloatToLong(szfTextPoint.width);
+													else if(ucTextAlignment & TXA_RIGHT)
+														rclDirty.left = lWidth - pCalendar->lHeight_EditDate - FloatToLong(szfTextPoint.width);
+													else{
+														rclDirty.left = (lWidth - pCalendar->lHeight_EditDate - FloatToLong(szfTextPoint.width)) / 2;
+														rclDirty.right = rclDirty.left + szfTextPoint.width;
+													}
+
 													vasContent->Delete(--ulCharacterPos, 1);
 													(ucCharacterSpecification & ZV_SICHTBAR ? vasContent->Insert("_", ulCharacterPos) : vasContent->Insert(" ", ulCharacterPos));
-													rclDirty.right = 1;
-												}
-												else rclDirty.right = 0;
 
-												if(ucTextAlignment & TXA_LEFT) ptfCaret.x = 0.0f;
-												else if(ucTextAlignment & TXA_RIGHT){
+													GetTextPoint(vasContent->c_Str(), ulCharacterPos, szfTextPoint_1);
 													GetTextPoint(vasContent->c_Str(), vasContent->Length(), szfTextPoint);
-													ptfCaret.x = (float)(lWidth - pCalendar->lHeight_EditDate) - szfTextPoint.width;
-												}
-												else{
-													GetTextPoint(vasContent->c_Str(), vasContent->Length(), szfTextPoint);
-													ptfCaret.x = ((float)(lWidth - pCalendar->lHeight_EditDate) - szfTextPoint.width) / 2.0f;
-												}
-												GetTextPoint(vasContent->c_Str(), ulCharacterPos, szfTextPoint);
-												ptfCaret.x += szfTextPoint.width;
+													if(ucTextAlignment & TXA_LEFT)
+														ptfCaret.x = rclDirty.left = FloatToLong(szfTextPoint_1.width);
+													else if(ucTextAlignment & TXA_RIGHT)
+														ptfCaret.x = (float)(lWidth - pCalendar->lHeight_EditDate) - szfTextPoint.width + szfTextPoint_1.width;
+													else
+														ptfCaret.x = ((float)((lWidth - pCalendar->lHeight_EditDate) - szfTextPoint.width) / 2.0f) + szfTextPoint_1.width;
 
-												if(rclDirty.right){
-													rclDirty.left = FloatToLong(ptfCaret.x); rclDirty.right = lWidth;
 													OnRender(true);
 													ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
 												}
