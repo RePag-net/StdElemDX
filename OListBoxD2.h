@@ -57,8 +57,8 @@ namespace RePag
 				void(__vectorcall* pfnWM_Char_Return)(_In_ COListBox*);
 				bool __vectorcall SetSelectIndex(_In_ unsigned char ucIndexA);
 				unsigned char __vectorcall GetSelectIndex(void);
-				COStringA* __vectorcall SelectEnum(_Out_ COStringA* vasEintrag);
-				COStringA* __vectorcall SetAndSearchEnum(_In_ unsigned char ucIndexA, _Out_ COStringA* vasEnum);
+				COStringA& __vectorcall SelectEnum(_Out_ COStringA& asEnum);
+				COStringA& __vectorcall SetAndSearchEnum(_In_ unsigned char ucIndexA, _Out_ COStringA& asEnum);
 				bool __vectorcall SearchEnum(_In_ COStringA* vasEnum, _Out_ unsigned char& ucIndexA);
 				bool __vectorcall SearchAndSetEnum(_In_ COStringA* vasEnum, _Out_ unsigned char& ucIndexA);
 				unsigned long __vectorcall NumberEnum(void);

@@ -124,6 +124,7 @@ void __vectorcall RePag::DirectX::COEditBox::COEditBoxV(_In_ VMEMORY vmMemory, _
 
 	heCaret = CreateEvent(nullptr, true, true, nullptr);
 	pfnWM_Char_ShiftReturn = nullptr;
+	ulCharacter_max = 0xffffffff;
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COEditBox::OnPaint(void)
@@ -693,16 +694,17 @@ void __vectorcall RePag::DirectX::COEditBox::WM_Char(_In_ WPARAM wParam)
 														siLine.fPos = (float)(lLine + 1) * szfCharacter.height - siLine.fPage;
 														if(siLine.fPos + siLine.fPage > siLine.fMax) siLine.fPos = siLine.fMax - siLine.fPage;
 														if(siLine.fPos < 0.0f) siLine.fPos = 0.0f;
+														SendMessage(hWndElement, WM_VSCROLL, SB_LINEDOWN, NULL);
 													}
 													SetScrollBar(SB_VERT, siLine);
 
 													ptfCaret.x = 0.0f;
 													ptfCaret.y = (float)lLine * szfCharacter.height - siLine.fPos;
 
-													siCharacter.ucMask = SBI_PAGE; GetScrollBar(SB_HORZ, siCharacter);
-													siLine.ucMask = SBI_PAGE; GetScrollBar(SB_VERT, siLine);
+													ChangeSizeVisibleScrollBars();
 													rclDirty.left = rclDirty.top = 0;
-													rclDirty.right = FloatToLong(siCharacter.fPage); rclDirty.bottom = FloatToLong(siLine.fPage);
+													rclDirty.right = siCharacter.fPage < siCharacter.fMax ? FloatToLong(siCharacter.fPage) : FloatToLong(siCharacter.fMax);
+													rclDirty.bottom = siLine.fPage < siLine.fMax ? FloatToLong(siLine.fPage) : FloatToLong(siLine.fMax);
 													OnRender(true);
 													ifDXGISwapChain4->Present1(1, NULL, &dxgiPresent);
 												}
@@ -737,6 +739,7 @@ void __vectorcall RePag::DirectX::COEditBox::WM_Char(_In_ WPARAM wParam)
 														ptfCaret.x = szfTextPoint.width - siCharacter.fPos;
 													}
 
+													ChangeSizeVisibleScrollBars();			
 													siLine.ucMask = SBI_PAGE; GetScrollBar(SB_VERT, siLine);
 													rclDirty.left = 0; rclDirty.right = FloatToLong(siCharacter.fPage);
 													rclDirty.bottom = FloatToLong(siLine.fPage);

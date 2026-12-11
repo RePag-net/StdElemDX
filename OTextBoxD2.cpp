@@ -823,11 +823,13 @@ void __vectorcall RePag::DirectX::COTextBox::ChangeSizeVisibleScrollBars(void)
 			sbVertical->SetScrollInfo(siLine);
 		}
 		else{
-			sbHorizontal->SetVisible(true);
 			siLine.fPage = (float)(lHeight - sbHorizontal->Height(lSize));
+			sbVertical->NewWindowHeight(siLine.fPage);
 			sbVertical->SetScrollInfo(siLine);
 			siCharacter.fPage = (float)(lWidth - sbVertical->Width(lSize));
+			sbHorizontal->NewWindowWidth(siCharacter.fPage);
 			sbHorizontal->SetScrollInfo(siCharacter);
+			sbHorizontal->SetVisible(true);
 		}
 	}
 	else{
@@ -841,6 +843,8 @@ void __vectorcall RePag::DirectX::COTextBox::ChangeSizeVisibleScrollBars(void)
 			sbHorizontal->NewWindowWidth(lWidth);
 			siCharacter.fPage = (float)lWidth;
 			sbHorizontal->SetScrollInfo(siCharacter);
+			siLine.fPage = (float)(lHeight - sbHorizontal->Height(lSize));
+			sbVertical->SetScrollInfo(siLine);
 		}
 	}
 }

@@ -1177,7 +1177,7 @@ void __vectorcall RePag::DirectX::CODate::WM_MouseLeave(void)
 void __vectorcall RePag::DirectX::CODate::WM_KillFocus(void)
 {
 	ThreadSafe_Begin();
-  if(lbMonth->Visible()) lbMonth->SetVisible(false);
+  if(lbMonth->IsVisible()) lbMonth->SetVisible(false);
 	if(IsWindowVisible(hWndElement)) ShowWindow(hWndElement, SW_HIDE);
 	ThreadSafe_End();
 }
@@ -1222,14 +1222,14 @@ bool __vectorcall RePag::DirectX::CODate::WM_LButtonUp(_In_ LPARAM lParam)
 	 
 	if(!ucWoche){
 		if(iCursor_x > lWidth - (long)fRowHeight){
-			if(lbMonth->Visible()) lbMonth->SetVisible(false);
+			if(lbMonth->IsVisible()) lbMonth->SetVisible(false);
 			stDate.wYear++;
       rclDirty.left = 0; rclDirty.top = 0; rclDirty.right = lWidth; rclDirty.bottom = lHeight;
 			OnRender();
 			ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
 		}
 		else if(iCursor_x < lYear_Pos_x && iCursor_x > lYear_Pos_x - (BYTE)fRowHeight){
-			if(lbMonth->Visible()) lbMonth->SetVisible(false);
+			if(lbMonth->IsVisible()) lbMonth->SetVisible(false);
 			stDate.wYear--; 
 			rclDirty.left = 0; rclDirty.top = 0; rclDirty.right = lWidth; rclDirty.bottom = lHeight;
 			OnRender();

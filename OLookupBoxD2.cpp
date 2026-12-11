@@ -259,7 +259,7 @@ void __vectorcall RePag::DirectX::COLookupBox::COEntry::ButtonSize(void)
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COLookupBox::COEntry::WM_InitPaint(void)
 {
-	if(!ifTextColor){
+	if(!bInitPaint){ bInitPaint = true;
 		ifD2D1Context6->CreateSolidColorBrush(crfText, &ifTextColor);
 		ifD2D1Context6->CreateSolidColorBrush(crfButton, &ifButtonColor);
 		ifD2D1Context6->CreateSolidColorBrush(crfArrow, &ifArrowColor);
@@ -291,13 +291,7 @@ void __vectorcall RePag::DirectX::COLookupBox::COEntry::WM_Create(void)
 	stTrackMouseEvent.hwndTrack = hWndElement;
 	stTrackMouseEvent.dwHoverTime = 10;
 
-
-
 	bEnabled ? EnableWindow(hWndElement, true) : EnableWindow(hWndElement, false);
-
-
-
-
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
 void __vectorcall RePag::DirectX::COLookupBox::COEntry::WM_MouseMove(_In_ LPARAM lParam)
@@ -385,9 +379,10 @@ void __vectorcall RePag::DirectX::COLookupBox::COEntry::WM_LButtonUp(_In_ WPARAM
 	ThreadSafe_Begin();
 	if(ptlCursor.x >= fButton_left){
 		SetWindowPos(pLookupBox->HWND_Element(), HWND_TOP, 0, 0, 0, 0, SWP_SHOWWINDOW | SWP_NOSIZE | SWP_NOMOVE);
-		SetFocus(pLookupBox->HWND_Element());
+		//SetFocus(pLookupBox->HWND_Element());
 		//pLookupBox->ulCharacterPos = vasContent->Length();
-		pLookupBox->SearchAndSetEntry(vasContent, ucIndex);;
+		pLookupBox->SearchAndSetEntry(vasContent, ucIndex);
+		pLookupBox->OnPaint();
 
 		ifButtonColor->SetColor(crfButton_Move);
 		ifArrowColor->SetColor(crfArrow_Move);
@@ -424,7 +419,7 @@ void __vectorcall RePag::DirectX::COLookupBox::WM_InitPaint(void)
 		eEntry->CreateWindowGraphic(GetParent(hWndElement), ucHeight_Entry, lWidth, ptPosition.x, ptPosition.y);
 		SendMessage(eEntry->HWND_Element(), WM_INITPAINT, 0, 0);
 		ptPosition.y += ucHeight_Entry; lHeight -= ucHeight_Entry;
-		MoveWindow(hWndElement, ptPosition.x, ptPosition.y, lWidth, lHeight, false);
+		SetWindowPos(hWndElement, NULL, ptPosition.x, ptPosition.y, lWidth, lHeight, SWP_NOZORDER | SWP_NOACTIVATE);
 		CreateWindowSizeDependentResources();
 
 		sbVertical->CreateWindowGraphic(hWndElement, lHeight - ucScrollBarSize, ucScrollBarSize, lWidth - ucScrollBarSize, 0);
@@ -451,7 +446,7 @@ void __vectorcall RePag::DirectX::COLookupBox::WM_InitPaint(void)
 		OnRender(false);
 		ifDXGISwapChain4->Present1(0, NULL, &dxgiPresent);
 
-		if(vliText->Number()) eEntry->Text(SetAndSearchEnum(0, vasContent)->c_Str());
+		if(vliText->Number()) eEntry->Text(SetAndSearchEnum(0, *vasContent).c_Str());
 	}
 	ThreadSafe_End();
 }
@@ -474,7 +469,7 @@ void __vectorcall RePag::DirectX::COLookupBox::WM_Create(void)
 void __vectorcall RePag::DirectX::COLookupBox::WM_LButtonUp_LookupBox(void)
 {
 	ThreadSafe_Begin();
-	eEntry->Text(SelectEnum(vasContent)->c_Str());
+	eEntry->Text(SelectEnum(*vasContent).c_Str());
 	ShowWindow(hWndElement, SW_HIDE);
 	ThreadSafe_End();
 }
@@ -677,7 +672,15 @@ void __vectorcall RePag::DirectX::COLookupBox::SetArrowColor_Click(_In_ D2D1_COL
 	ThreadSafe_End();
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
-void __vectorcall RePag::DirectX::COLookupBox::Enable(_In_ bool bEnable)
+void __vectorcall RePag::DirectX::COLookupBox::SetVisible(_In_ bool bVisible)
+{
+	ThreadSafe_Begin();
+	if(bVisible){ ShowWindow(eEntry->HWND_Element(), SW_SHOWNA); }
+	else{ if(eEntry->HWND_Element() == GetFocus()) SetFocus(GetParent(hWndElement)); ShowWindow(eEntry->HWND_Element(), SW_HIDE); ShowWindow(hWndElement, SW_HIDE); }
+	ThreadSafe_End();
+}
+//-------------------------------------------------------------------------------------------------------------------------------------------
+void __vectorcall RePag::DirectX::COLookupBox::SetEnable(_In_ bool bEnable)
 {
 	eEntry->Enable(bEnable);
 }
@@ -686,7 +689,10 @@ void __vectorcall RePag::DirectX::COLookupBox::Text(_In_z_ char* pcText)
 {
 	ThreadSafe_Begin();
 	((COTextBox*)this)->Text(pcText);
-	if(IsWindowEnabled(eEntry->HWND_Element()) && vliText->Number()) eEntry->Text(SetAndSearchEnum(0, vasContent)->c_Str());
+	if(IsWindowEnabled(eEntry->HWND_Element()) && vliText->Number()){
+		if(ucIndex) eEntry->Text(SetAndSearchEnum(ucIndex, *vasContent).c_Str());
+		else eEntry->Text(SetAndSearchEnum(0, *vasContent).c_Str());
+	}
 	ThreadSafe_End();
 }
 //---------------------------------------------------------------------------------------------------------------------------------------
@@ -694,7 +700,7 @@ bool __vectorcall RePag::DirectX::COLookupBox::SetSelectIndex(_In_ unsigned char
 {
 	ThreadSafe_Begin();
 	if(((COListBox*)this)->SetSelectIndex(ucIndex)){
-		eEntry->Text(SetAndSearchEnum(ucIndex, vasContent)->c_Str());
+		eEntry->Text(SetAndSearchEnum(ucIndex, *vasContent).c_Str());
 		ThreadSafe_End();
 		return true;
 	}
@@ -709,5 +715,26 @@ bool __vectorcall RePag::DirectX::COLookupBox::SearchAndSetEntry(_In_ COStringA*
 	if(SearchEnum(vasEnum, ucIndexA)) bReturn = SetSelectIndex(ucIndexA);
 	ThreadSafe_End();
 	return bReturn;
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
+bool __vectorcall RePag::DirectX::COLookupBox::IsVisible(void)
+{
+	return IsWindowVisible(eEntry->HWND_Element());
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
+unsigned char __vectorcall RePag::DirectX::COLookupBox::GetSelectIndex(void)
+{
+	ThreadSafe_Begin();
+	BYTE ucIndexA = ucIndex;
+	ThreadSafe_End();
+	return ucIndexA;
+}
+//---------------------------------------------------------------------------------------------------------------------------------------
+COStringA& __vectorcall RePag::DirectX::COLookupBox::GetSelectEnum(_Out_ COStringA& asEnum)
+{
+	ThreadSafe_Begin();
+	SetAndSearchEnum(ucIndex, asEnum);
+	ThreadSafe_End();
+	return asEnum;
 }
 //---------------------------------------------------------------------------------------------------------------------------------------

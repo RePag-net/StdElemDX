@@ -313,16 +313,16 @@ unsigned char __vectorcall RePag::DirectX::COListBox::GetSelectIndex(void)
 	return ucIndexA;
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
-COStringA* __vectorcall RePag::DirectX::COListBox::SelectEnum(_Out_ COStringA* vasEnum)
+COStringA& __vectorcall RePag::DirectX::COListBox::SelectEnum(_Out_ COStringA& asEnum)
 {
 	ThreadSafe_Begin();
-	if(!cSelect) *vasEnum = NULL;
+	if(!cSelect) asEnum = NULL;
 	else{ void* pvIterator = vliText->Element(ucIndex);
-		if(pvIterator) *vasEnum = *((COStringA*)pvIterator);
-		else *vasEnum = NULL;
+		if(pvIterator) asEnum = *((COStringA*)pvIterator);
+		else asEnum = NULL;
 	}
 	ThreadSafe_End();
-	return vasEnum;
+	return asEnum;
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
 bool __vectorcall RePag::DirectX::COListBox::SearchEnum(_In_ COStringA* vasEnum, _Out_ unsigned char& ucIndexA)
@@ -346,13 +346,13 @@ bool __vectorcall RePag::DirectX::COListBox::SearchAndSetEnum(_In_ COStringA* va
 	return bReturn;
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
-COStringA* __vectorcall RePag::DirectX::COListBox::SetAndSearchEnum(_In_ unsigned char ucIndexA, _Out_ COStringA* vasEnum)
+COStringA& __vectorcall RePag::DirectX::COListBox::SetAndSearchEnum(_In_ unsigned char ucIndexA, _Out_ COStringA& asEnum)
 {
 	ThreadSafe_Begin();
-	if(SetSelectIndex(ucIndexA)) SelectEnum(vasEnum);
-	else *vasEnum = NULL;
+	if(SetSelectIndex(ucIndexA)) SelectEnum(asEnum);
+	else asEnum = NULL;
 	ThreadSafe_End();
-	return vasEnum;
+	return asEnum;
 }
 //-------------------------------------------------------------------------------------------------------------------------------------------
 unsigned long __vectorcall RePag::DirectX::COListBox::NumberEnum(void)
